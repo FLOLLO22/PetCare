@@ -1,0 +1,74 @@
+# PetCare: MySQL + API + PWA (nginx). Los documentos van a S3 o a un volumen.
+# Solo el frontend publica un puerto, y SOLO en el host (prod 8054, test 8055): el Security Group no lo abre.
+# El acceso público entra por HTTPS a través del proxy inverso (proyecto Proxy/). La API y MySQL quedan en la red interna.
+# Test y prod conviven en la misma EC2 con nombres de proyecto distintos (-p petcare-test / -p petcare-prod);
+# por eso no hay container_name fijo: Docker antepone el nombre del proyecto a contenedores, volúmenes y red.
+name: petcare
+
+services:
+  petcare-db:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${ENV_DB_NAME}
+      MYSQL_USER: ${ENV_DB_USER}
+      MYSQL_PASSWORD: ${ENV_DB_PASS}
+      MYSQL_ROOT_PASSWORD: ${ENV_DB_ROOT_PASS}
+      TZ: UTC
+    volumes:
+      - petcare-db-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u$$MYSQL_USER -p$$MYSQL_PASSWORD --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks: [petcare-net]
+
+  petcare-api:
+    build: ./service
+    restart: unless-stopped
+    environment:
+      ENV_SERVER_PORT: 8080
+      ENV_DB_HOST: petcare-db
+      ENV_DB_PORT: 3306
+      ENV_DB_NAME: ${ENV_DB_NAME}
+      ENV_DB_USER: ${ENV_DB_USER}
+      ENV_DB_PASS: ${ENV_DB_PASS}
+      ENV_JWT_SECRET: ${ENV_JWT_SECRET}
+      ENV_COOKIE_SECURE: ${ENV_COOKIE_SECURE:-false}
+      ENV_PUBLIC_URL: ${ENV_PUBLIC_URL}
+      ENV_APP_TIMEZONE: ${ENV_APP_TIMEZONE:-America/Mexico_City}
+      ENV_STORAGE: ${ENV_STORAGE:-s3}
+      ENV_S3_BUCKET: ${ENV_S3_BUCKET:-}
+      ENV_AWS_REGION: ${ENV_AWS_REGION:-us-east-1}
+      ENV_UPLOAD_DIR: /data/files
+      ENV_VAPID_PUBLIC_KEY: ${ENV_VAPID_PUBLIC_KEY:-}
+      ENV_VAPID_PRIVATE_KEY: ${ENV_VAPID_PRIVATE_KEY:-}
+      ENV_VAPID_SUBJECT: ${ENV_VAPID_SUBJECT:-mailto:admin@example.com}
+      ENV_ADMIN_EMAIL: ${ENV_ADMIN_EMAIL}
+      ENV_ADMIN_PASSWORD: ${ENV_ADMIN_PASSWORD}
+    volumes:
+      - petcare-files:/data/files   # solo se usa si ENV_STORAGE=local
+    depends_on:
+      petcare-db:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          memory: 768m
+    networks: [petcare-net]
+
+  petcare-web:
+    build: ./client
+    restart: unless-stopped
+    ports:
+      - "${WEB_PORT:-8054}:80"
+    depends_on: [petcare-api]
+    networks: [petcare-net]
+
+volumes:
+  petcare-db-data:
+  petcare-files:
+
+networks:
+  petcare-net:

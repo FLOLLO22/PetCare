@@ -1,0 +1,23 @@
+{
+  "name": "petcare-pwa",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "PetCare PWA: HTML, CSS y JavaScript sin framework + Bootstrap",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "dev": "node scripts/build.mjs && node scripts/dev-server.mjs",
+    "lint": "eslint .",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "dependencies": {
+    "bootstrap": "5.3.9",
+    "bootstrap-icons": "1.13.2",
+    "qrcode-generator": "2.0.4"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "eslint": "10.15.0",
+    "globals": "17.14.0"
+  }
+}

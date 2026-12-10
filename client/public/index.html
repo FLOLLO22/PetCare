@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="PetCare: carnet digital y expediente de salud de tus mascotas">
+  <meta name="theme-color" content="#0d9488">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="PetCare">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="/vendor/bootstrap.min.css">
+  <link rel="stylesheet" href="/vendor/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="/css/app.css">
+  <title>PetCare</title>
+</head>
+<body>
+  <!-- Pantalla de carga: visible hasta que el módulo principal toma el control -->
+  <div id="splash" class="splash" role="status" aria-live="polite">
+    <img src="/icons/icon-192.png" alt="" width="96" height="96">
+    <p class="mt-3 mb-0 fw-semibold">PetCare</p>
+    <div class="spinner-border text-light mt-3" aria-hidden="true"></div>
+    <noscript><p class="mt-3">PetCare necesita JavaScript.</p></noscript>
+  </div>
+  <div id="app" hidden></div>
+  <div id="toasts" class="toast-container position-fixed bottom-0 end-0 p-3" aria-live="polite"></div>
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>
