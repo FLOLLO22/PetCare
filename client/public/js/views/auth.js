@@ -9,8 +9,6 @@ const PASSWORD = /^(?=.*[A-Za-z])(?=.*\d).{8,72}$/;
 function card(title, subtitle, ...content) {
   return h('div', { class: 'min-vh-100 d-flex align-items-center justify-content-center p-3' },
     h('div', { class: 'card p-4 w-100', style: 'max-width:440px' },
-      h('div', { class: 'text-center mb-3' }, h('img', { src: '/icons/icon-192.png', alt: '', width: 64, height: 64 }),
-        h('h1', { class: 'h4 mt-2 mb-0' }, title), h('p', { class: 'text-secondary small mb-0' }, subtitle)),
       ...content));
 }
 
